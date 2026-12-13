@@ -165,6 +165,17 @@ def submit(spec: dict):
         raise ValueError('job already running')
     jdir = WORK / 'jobs' / jid
     (jdir / 'out').mkdir(parents=True, exist_ok=True)
+    for prev in spec.get('link_jobs', []):  # outputs of earlier jobs on this node, read-only by convention
+        src = inside(WORK / 'jobs', prev) / 'out'
+        if not src.is_dir():
+            raise ValueError(f'missing job data {prev}')
+        dst = jdir / 'in' / 'data' / prev
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if not dst.exists():
+            try:
+                dst.symlink_to(src, target_is_directory=True)
+            except OSError:
+                shutil.copytree(src, dst)
     for rel in spec.get('inputs', []):  # previously uploaded files become job inputs
         src = inside(WORK / 'incoming', rel)
         dst = inside(jdir / 'in', rel)
