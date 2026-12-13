@@ -18,11 +18,11 @@ jobs:
       - name: Smoke test
         run: |
           docker run --rm worker:ci python selftest.py --build
-          docker run -d --name w -p 8000:8000 -e CHARLES_TOKEN=ci-token-0123456789abcdef0123456789abcdef worker:ci
+          docker run -d --name worker-ci -p 8000:8000 -e CHARLES_TOKEN=ci-token-0123456789abcdef0123456789abcdef worker:ci
           for i in $(seq 1 30); do curl -sf localhost:8000/ping && break; sleep 1; done
           curl -sf -H 'X-Charles-Token: ci-token-0123456789abcdef0123456789abcdef' localhost:8000/health
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/health)" = 401
-          docker logs w
+          docker logs worker-ci
       - name: Push
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin

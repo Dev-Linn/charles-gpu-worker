@@ -173,7 +173,7 @@ def submit(spec: dict):
     env = os.environ.copy()
     env.pop('CHARLES_TOKEN', None)
     env.update({k: str(v) for k, v in spec.get('env', {}).items()})
-    env.update(PYTHONPATH=str(root), PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1', CHARLES_REMOTE='1',
+    env.update(PYTHONPATH=str(root), PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1', CHARLES_REMOTE='1', CHARLES_JOB_ID=jid,
                CHARLES_JOB_OUT=str(jdir / 'out'), CHARLES_JOB_IN=str(jdir / 'in'))
     for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
         env.setdefault(k, '1')
